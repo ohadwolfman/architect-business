@@ -123,6 +123,7 @@
       c.classList.toggle('hide', !show);
       if (show) { c.classList.remove('in'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.add('in'))); }
     });
+    $('#gridEmpty').hidden = $$('.card:not(.hide)').length > 0;
   };
 
   /* ---------- reusable before/after slider ---------- */
@@ -158,14 +159,18 @@
     const info = document.createElement('div');
     info.innerHTML = '<div class="m-meta"><span>מיקום<b>' + p.place + '</b></span><span>שנה<b>' + p.year + '</b></span><span>שטח<b>' + p.area + '</b></span></div>' +
       '<h2>' + p.title + '</h2><p><strong>' + p.summary + '</strong></p><p>' + p.story + '</p>' +
-      '<p><a class="btn solid" href="#contact" id="mCta">רוצים משהו דומה? דברו איתי</a></p>';
+      '<p><a class="btn solid" href="#contact" id="mCta">רוצים משהו דומה? ליצירת קשר</a></p>';
     const dir = p.images[0].replace(/\/[^/]*$/, '');
     const ba = p.beforeAfter || { before: dir + '/before.jpg', after: dir + '/after.jpg' };
     const baWrap = document.createElement('div'); baWrap.className = 'm-ba';
     baWrap.innerHTML = '<h3>לפני ואחרי</h3><p class="m-hint">גררו את הקו כדי לראות את ההבדל</p>';
     baWrap.appendChild(makeBA(ba.before, ba.after, p.tone));
     mBody.append(main, thumbs, info, baWrap);
-    $('#mCta').onclick = closeModal;
+    $('#mCta').onclick = () => {
+      closeModal();
+      $('#form [name="msg"]').value = 'היי שולי, ראיתי את הפרויקט שלך "' + p.title + '" וזה משהו שנראה לי מאוד בכיוון של מה שאני רוצה...';
+      setTimeout(() => $('#form [name="name"]').focus({ preventScroll: true }), 600);
+    };
   }
   const step = d => { openIdx = (openIdx + d + S.projects.length) % S.projects.length; imgIdx = 0; renderModal(); modal.scrollTop = 0; };
   $('#mClose').onclick = closeModal;

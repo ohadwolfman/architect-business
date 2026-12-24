@@ -1,6 +1,9 @@
+/* Piki MF (MasterFont) — פונט מסחרי: יש לרכוש רישיון Web ולשים את הקבצים ב-web/fonts/.
+   עד שהקבצים קיימים, הדפדפן נופל ל-Rubik. */
+@font-face{font-family:'Piki MF';src:url('../fonts/piki-mf.woff2') format('woff2'),url('../fonts/piki-mf.woff') format('woff');font-display:swap}
 :root{
   --bg:#f6f2ec; --bg2:#ece6dc; --ink:#1f1c19; --muted:#7a7268; --accent:#a8744f; --line:#d9d1c4;
-  --serif:'Alef',sans-serif; --sans:'Alef',sans-serif;
+  --serif:'Rubik',sans-serif; --sans:'Rubik',sans-serif; --note:'Piki MF','Rubik',sans-serif;
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -14,6 +17,8 @@ h2{font-size:clamp(2rem,4.5vw,3.6rem)}
 section{padding:clamp(64px,10vw,140px) clamp(20px,6vw,90px)}
 .eyebrow{letter-spacing:.2em;font-size:.8rem;color:var(--accent);text-transform:uppercase;margin-bottom:14px;font-weight:500}
 .muted{color:var(--muted)} .center{text-align:center}
+/* הערות וכיתובים נקודתיים — Piki */
+.eyebrow,.muted,.m-hint,.ba-tag,.card-info small,.q span,.logo small,#baCaption{font-family:var(--note);letter-spacing:normal;text-transform:none}
 .section-head{margin-bottom:48px}
 
 /* progress + cursor */
