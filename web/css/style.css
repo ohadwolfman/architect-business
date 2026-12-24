@@ -75,9 +75,6 @@ section{padding:clamp(64px,10vw,140px) clamp(20px,6vw,90px)}
   repeating-linear-gradient(0deg,transparent 0 59px,rgba(255,255,255,.14) 59px 60px)}
 .img.ph::after{content:attr(data-label);position:absolute;inset:auto 0 12px 0;text-align:center;color:rgba(255,255,255,.85);font-size:.8rem;letter-spacing:.15em}
 .img.ph img{display:none}
-.upl{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.45);color:#fff;font-size:.9rem;z-index:5;text-align:center;padding:10px}
-.edit .upl{display:flex}
-.edit .upl:hover{background:rgba(168,116,79,.75)}
 
 /* stats */
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:20px;background:var(--bg2);text-align:center;padding-block:56px}
@@ -130,7 +127,7 @@ section{padding:clamp(64px,10vw,140px) clamp(20px,6vw,90px)}
 /* services accordion */
 .acc{max-width:900px;border-top:1px solid var(--line)}
 .acc-item{border-bottom:1px solid var(--line)}
-.acc-q{width:100%;display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,2rem);text-align:right;transition:color .3s,padding .4s var(--ease)}
+.acc-q{width:100%;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:26px 0;font-family:var(--serif);font-size:clamp(1.3rem,2.6vw,2rem);text-align:right;transition:color .3s,padding .4s var(--ease)}
 .acc-q:hover{color:var(--accent);padding-right:14px}
 .acc-item.open .acc-q{font-weight:var(--medium)}
 .acc-q i{font-style:normal;font-size:1.8rem;transition:transform .4s var(--ease)}
@@ -154,7 +151,7 @@ section{padding:clamp(64px,10vw,140px) clamp(20px,6vw,90px)}
 .q{position:absolute;inset:0;opacity:0;transform:translateY(14px);transition:.7s var(--ease);pointer-events:none}
 .q.on{opacity:1;transform:none;pointer-events:auto}
 .q p{font-family:var(--serif);font-size:clamp(1.4rem,3vw,2.2rem);line-height:1.4;font-weight:var(--light)}
-.q span{display:block;margin-top:18px;color:var(--accent);letter-spacing:.1em;font-size:.9rem;font-weight:var(--bold)}
+.q>span{display:block;margin-top:18px;color:var(--accent);letter-spacing:.1em;font-size:.9rem;font-weight:var(--bold)}
 .q-dots{display:flex;justify-content:center;gap:10px;margin-top:20px}
 .q-dots button{width:9px;height:9px;border-radius:50%;background:var(--line);transition:.3s}
 .q-dots button.on{background:var(--accent);transform:scale(1.4)}

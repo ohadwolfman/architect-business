@@ -16,6 +16,7 @@
 - **טופס יצירת קשר** שמפיק הודעה מוכנה בוואטסאפ
 - **סליידר ראשי, מונים מונפשים והמלצות** מתחלפות
 - **עיצוב רספונסיבי** שמתאים למחשב ולנייד, ותמיכה מלאה בעברית וכיוון מימין לשמאל
+- **עורך תוכן מובנה** (`?edit`): עריכת טקסטים בלחיצה, החלפת תמונות והוספת פרויקטים ישירות על הדף, ופרסום בלחיצה אחת
 
 ---
 
@@ -25,9 +26,10 @@
 
 ### פיתוח Front-End
 - **HTML5 סמנטי, CSS ו-JavaScript נקי (Vanilla JS)**, ללא פריימוורק, לצורך הבנה יסודית של הבסיס
-- **מבנה נתונים נפרד מהלוגיקה:** כל התוכן בקובץ אחד (`data.js`) והממשק נבנה ממנו דינמית
+- **מבנה נתונים נפרד מהלוגיקה:** כל התוכן בקובץ JSON אחד (`content/site.json`) והממשק נבנה ממנו דינמית
 - **תכנות מבוסס אירועים ו-DOM:** מודלים, סליידרים, מסננים ואנימציות
-- **IntersectionObserver** לאנימציות גלילה, ו-**IndexedDB** לשמירת תמונות בדפדפן במצב עריכה
+- **IntersectionObserver** לאנימציות גלילה, ו-**IndexedDB** לשמירת טיוטות ותמונות בדפדפן במצב עריכה
+- **עורך WYSIWYG בלי פריימוורק:** `contenteditable`, דחיסת תמונות בדפדפן עם Canvas ל-WebP, ו-`<dialog>` לטפסים
 - **נגישות ו-SEO בסיסי:** `aria-label`, `lang="he" dir="rtl"`, תגיות meta וכיבוד `prefers-reduced-motion`
 - **אינטגרציה עם WhatsApp** דרך `wa.me`, כולל קידוד טקסט בעברית ופירוק בעיות פורמט של מספרים בינלאומיים
 
@@ -37,6 +39,8 @@
 - **SSH ומפתחות קריפטוגרפיים (ed25519):** יצירת זוג מפתחות, התקנה בשרת, וחיבור ללא סיסמה
 - **rsync:** העתקה חכמה של קבצים והתמודדות עם שגיאות הרשאות
 - **שרת Linux עם CloudPanel:** משתמשי SSH, מבנה תיקיות, הרשאות כתיבה ותעודת SSL (Let's Encrypt)
+- **Cloudflare Worker כ-backend קטן ומאובטח:** אימות Google Sign-In (JWT מול JWKS), רשימת מורשים, CORS, ולידציה של קלט, ו-commit לגיטהאב דרך Git Data API
+- **Cache busting אוטומטי:** מזהה הגרסה נכנס לכתובות ה-JS/CSS בזמן הפריסה
 
 ### עבודה עם Git
 - ריפו, ענפים, commits ו-remote, וכתיבת `.gitignore`
@@ -53,14 +57,18 @@
 
 ```
 web/
-├── index.html      מבנה הדף
-├── css/style.css   עיצוב
+├── index.html          מבנה הדף
+├── content/site.json   כל התוכן: טקסטים, פרויקטים, פרטי קשר
+├── css/
+│   ├── style.css       עיצוב
+│   └── editor.css      עיצוב מצב העריכה
 ├── js/
-│   ├── data.js     כל התוכן: טקסטים, פרויקטים, פרטי קשר
-│   └── main.js     הלוגיקה והאינטראקציות
-└── images/         תמונות הפרויקטים
+│   ├── main.js         הלוגיקה והאינטראקציות
+│   └── editor.js       עורך התוכן (נטען רק ב-?edit)
+└── images/             תמונות (uploads/ = תמונות שהועלו מהעורך)
+worker/                 Cloudflare Worker: אימות ושמירה לגיטהאב
 .github/workflows/
-└── deploy.yml      פריסה אוטומטית לשרת
+└── deploy.yml          פריסה אוטומטית לשרת
 ```
 
 ---
@@ -77,9 +85,33 @@ git push  →  GitHub Actions  →  rsync דרך SSH  →  שרת CloudPanel  �
 
 ---
 
+## עריכת תוכן מהאתר
+
+```
+shulidw.com/?edit  →  התחברות Google  →  Cloudflare Worker  →  commit לגיטהאב  →  פריסה רגילה
+```
+
+- נכנסים ל-`https://shulidw.com/?edit`, עורכים, ולוחצים "פרסום". עד הפרסום השינויים נשמרים כטיוטה בדפדפן בלבד.
+- ה-Worker (`worker/`) מאמת את ה-ID token של Google, בודק שהמייל ברשימת המורשים, בודק את התוכן והתמונות, ושומר הכול כ-commit אחד.
+- אין סודות בקוד הדפדפן. טוקן GitHub (fine-grained, לריפו הזה בלבד, Contents: write) שמור רק כ-secret ב-Cloudflare.
+
+**הגדרה (פעם אחת):** `GOOGLE_CLIENT_ID` ב-`worker/wrangler.toml`, כתובת ה-Worker וה-Client ID בראש `web/js/editor.js`, ואז:
+
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler deploy
+npx wrangler secret put GITHUB_TOKEN
+npx wrangler secret put ALLOWED_EMAILS   # מיילים מופרדים בפסיק
+npm test                                  # בדיקות ולידציה
+```
+
+---
+
 ## הרצה מקומית
 
-האתר סטטי ולכן אין צורך בהתקנה. מספיק לפתוח את `web/index.html` בדפדפן, או להריץ שרת מקומי:
+האתר סטטי ולכן אין צורך בהתקנה, אבל התוכן נטען מקובץ JSON ולכן צריך שרת מקומי (פתיחה ישירה של הקובץ לא תעבוד):
 
 ```bash
 cd web

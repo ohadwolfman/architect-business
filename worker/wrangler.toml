@@ -1,0 +1,15 @@
+name = "shulidw-editor"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+# הגדרות לא סודיות. הסודות (GITHUB_TOKEN, ALLOWED_EMAILS) נכנסים עם:
+#   npx wrangler secret put GITHUB_TOKEN
+#   npx wrangler secret put ALLOWED_EMAILS
+[vars]
+GOOGLE_CLIENT_ID = "308015250536-moo5inn30bvdvgmov2trsiah82j8pp7k.apps.googleusercontent.com"
+REPO = "ohadwolfman/architect-business"
+BRANCH = "main"
+ALLOWED_ORIGINS = "https://shulidw.com,http://localhost:8000"
+
+[observability]
+enabled = true

@@ -5,6 +5,11 @@ on:
   push:
     branches: [main]
 
+# שני פרסומים צמודים (למשל מהעורך באתר) רצים אחד אחרי השני ולא במקביל
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -19,6 +24,10 @@ jobs:
           echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H "${{ secrets.SSH_HOST }}" >> ~/.ssh/known_hosts
+
+      # השרת שומר קובצי JS/CSS במטמון של הדפדפן ל-10 שנים, לכן מוסיפים לכתובות שלהם את מזהה הגרסה
+      - name: Stamp asset versions
+        run: sed -i "s/?v=dev/?v=${GITHUB_SHA::8}/g" web/index.html
 
       # מעתיק את תיקיית web לשרת. --delete מוחק בשרת קבצים שנמחקו מהריפו
       - name: Upload site
