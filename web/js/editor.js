@@ -64,7 +64,7 @@
     let text, kind = '';
     if (statusOverride) ({ text, kind } = statusOverride);
     else if (isDirty()) { text = 'יש שינויים שעוד לא פורסמו (נשמרו בדפדפן הזה)'; kind = 'warn'; }
-    else if (draft.pendingFrom) { text = 'פורסם, השינויים עולים לאוויר תוך כדקה'; kind = 'ok'; }
+    else if (draft.pendingFrom) { text = 'נשמר! מעלה לאתר… (בדרך כלל חצי דקה)'; kind = 'ok'; }
     else text = 'לחצי על טקסט כדי לערוך אותו, או על "החלפת תמונה"';
     if (draft.stale && isDirty() && !statusOverride) { text = 'שימי לב: האתר החי עודכן מאז שהתחלת לערוך. פרסום ידרוס את העדכון הזה.'; kind = 'warn'; }
     statusEl.textContent = text;
@@ -420,8 +420,8 @@
       draft.base = json;
       draft.stale = false;
       await saveNow();
-      setStatus('פורסם! השינויים יופיעו באתר תוך כדקה ✓', 'ok');
-      setTimeout(() => setStatus(null), 8000);
+      setStatus('נשמר! מעלה לאתר… (בדרך כלל חצי דקה)', 'ok');
+      watchLive();
     } catch (e) {
       if (e.status === 401) { sessionStorage.removeItem('ed_token'); setStatus('ההתחברות פגה. לחצי שוב על "פרסום".', 'err'); }
       else if (e.status === 403) { sessionStorage.removeItem('ed_token'); setStatus('החשבון הזה לא מורשה לערוך את האתר.', 'err'); }
@@ -432,6 +432,34 @@
       bar.querySelectorAll('.ed-btn').forEach(b => b.disabled = false);
     }
   }
+
+  /* ---------- אחרי פרסום: בודקים מתי הגרסה החדשה באמת באוויר ---------- */
+  let watchT = null;
+  function watchLive(started = Date.now()) {
+    clearTimeout(watchT);
+    watchT = setTimeout(async () => {
+      try {
+        const r = await fetch('content/site.json', { cache: 'no-store' });
+        const live = JSON.stringify(await r.json());
+        if (live === draft.base) {
+          draft.pendingFrom = null;
+          if (!isDirty()) {
+            // הכול באוויר: התמונות כבר בשרת, אין צורך בעותק בדפדפן
+            for (const k of draft.uploads) await API.idbDel(k);
+            draft.uploads = [];
+            await API.idbDel(DRAFT_KEY);
+          } else await saveNow();
+          setStatus('השינויים באוויר ✓ אפשר לרענן את האתר ולראות אותם', 'ok');
+          setTimeout(() => { if (statusOverride && statusOverride.kind === 'ok') setStatus(null); }, 12000);
+          return;
+        }
+      } catch (e) { /* ננסה שוב */ }
+      if (Date.now() - started < 5 * 60 * 1000) watchLive(started);
+      else setStatus('השינויים נשמרו, אבל האתר עוד לא התעדכן. אם זה נמשך, כדאי לבדוק את GitHub Actions.', 'warn');
+    }, 5000);
+  }
+  // אם נכנסו לעורך בזמן שפרסום קודם עדיין בדרך
+  if (draft.pendingFrom) watchLive();
 
   window.Editor = { replaceImage, openProject };
 })();
