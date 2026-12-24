@@ -168,7 +168,9 @@
     mBody.append(main, thumbs, info, baWrap);
     $('#mCta').onclick = () => {
       closeModal();
-      $('#form [name="msg"]').value = 'היי שולי, ראיתי את הפרויקט שלך "' + p.title + '" וזה משהו שנראה לי מאוד בכיוון של מה שאני רוצה...';
+      const cat = S.categories.find(c => c.id === p.category);
+      if (cat) $('#form [name="type"]').value = cat.label;
+      $('#form [name="msg"]').value ='היי שולי, ראיתי את הפרויקט שלך "' + p.title + '" וזה משהו שנראה לי מאוד בכיוון של מה שאני רוצה...';
       setTimeout(() => $('#form [name="name"]').focus({ preventScroll: true }), 600);
     };
   }
@@ -214,7 +216,12 @@
   $('#form').onsubmit = e => {
     e.preventDefault();
     const f = new FormData(e.target);
-    const text = 'שלום שולי, שמי ' + f.get('name') + '.\nסוג פרויקט: ' + f.get('type') + '\nטלפון: ' + f.get('phone') + '\n' + (f.get('msg') || '');
+    const msg = (f.get('msg') || '').trim();
+    const details = 'שמי ' + f.get('name') + '.\nסוג פרויקט: ' + f.get('type') + '\nטלפון: ' + f.get('phone');
+    // אם ההודעה כבר פותחת בפנייה (למשל מכפתור "רוצים משהו דומה?"), לא מוסיפים פתיחה נוספת
+    const text = /^(היי|שלום)\s+שולי/.test(msg)
+      ? msg + '\n\n' + details
+      : 'שלום שולי, ' + details + (msg ? '\n' + msg : '');
     window.open('https://wa.me/' + S.whatsapp + '?text=' + encodeURIComponent(text), '_blank');
   };
 
